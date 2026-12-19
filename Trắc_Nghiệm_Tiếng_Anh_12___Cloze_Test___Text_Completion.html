@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trắc Nghiệm Tiếng Anh 12 — Cloze Test &amp; Text Completion</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .blank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 8px;
+      margin: 0 2px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.92em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1.5px dashed #94a3b8;
+      background-color: #f1f5f9;
+      color: #334155;
+      vertical-align: baseline;
+    }
+    .blank-pill:hover {
+      border-color: #4f46e5;
+      background-color: #eef2ff;
+      color: #3730a3;
+    }
+    .blank-pill.answered {
+      border-style: solid;
+      border-color: #6366f1;
+      background-color: #eef2ff;
+      color: #3730a3;
+    }
+    .blank-pill.correct {
+      border-style: solid;
+      border-color: #10b981;
+      background-color: #ecfdf5;
+      color: #065f46;
+    }
+    .blank-pill.wrong {
+      border-style: solid;
+      border-color: #ef4444;
+      background-color: #fef2f2;
+      color: #991b1b;
+    }
+    .blank-pill.active-blank {
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+    .option-btn {
+      transition: all 0.15s ease;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="book-open-check" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Trắc Nghiệm Tiếng Anh 12</h1>
+          <p class="text-xs text-slate-500 truncate">10 bài đọc · 50 câu hỏi (Cloze Test &amp; Text Completion)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Mode Toggle -->
+        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200" role="group" aria-label="Chế độ làm bài">
+          <button id="modePracticeBtn" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-md transition-all">
+            Luyện tập
+          </button>
+          <button id="modeExamBtn" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-md transition-all">
+            Kiểm tra
+          </button>
+        </div>
+
+        <!-- Summary Button -->
+        <button id="openSummaryBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition-colors">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span id="headerProgressText">0/50 câu</span>
+        </button>
+
+        <!-- Reset All Button -->
+        <button id="openResetModalBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition-colors" title="Làm lại toàn bộ">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Làm lại</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Part & Passage Navigation Bar -->
+    <div class="bg-slate-50 border-t border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <!-- Part Switcher -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="tabPart1" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+            Phần I: Cloze Test (25)
+          </button>
+          <button id="tabPart2" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+            Phần II: Text Completion (25)
+          </button>
+        </div>
+
+        <!-- Passage Pills -->
+        <div id="passagePills" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 custom-scroll"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+    <!-- Passage Header Banner -->
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 px-4 sm:px-5 py-3.5 shadow-sm">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="partBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700"></span>
+          <span id="passageScoreBadge" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+        </div>
+        <h2 id="passageTitle" class="text-base sm:text-lg font-bold text-slate-900 mt-1"></h2>
+        <p id="passageInstruction" class="text-xs text-slate-500 mt-0.5"></p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="submitPassageBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span>Chấm bài này</span>
+        </button>
+        <button id="resetPassageBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition-colors">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span>Làm lại bài</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Split View: Passage (Left) + Questions (Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Passage Column -->
+      <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm lg:sticky lg:top-36 overflow-hidden">
+        <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Đoạn văn đọc hiểu</span>
+          </div>
+          <span class="text-[11px] text-slate-500">Nhấn vào ô trống để nhảy tới câu hỏi</span>
+        </div>
+        <div id="passageBody" class="p-5 sm:p-6 space-y-3.5 text-[15px] leading-relaxed text-slate-800 max-h-[68vh] overflow-y-auto custom-scroll"></div>
+        <div id="passageSource" class="px-5 py-2.5 bg-slate-50/70 border-t border-slate-100 text-xs italic text-slate-500"></div>
+      </section>
+
+      <!-- Questions Column -->
+      <section class="lg:col-span-6 space-y-4">
+        <div id="questionsContainer" class="space-y-4"></div>
+
+        <!-- Bottom Prev/Next Passage Navigation -->
+        <div class="pt-2 flex items-center justify-between gap-3">
+          <button id="prevPassageBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span>Bài trước</span>
+          </button>
+          <span id="passageCounterText" class="text-xs font-semibold text-slate-500"></span>
+          <button id="nextPassageBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+            <span>Bài tiếp theo</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Summary Modal -->
+  <div id="summaryModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="award" class="w-5 h-5 text-indigo-600"></i>
+          <h3 class="text-base font-bold text-slate-900">Tổng kết tiến độ &amp; điểm số</h3>
+        </div>
+        <button id="closeSummaryBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="summaryContent" class="p-5 overflow-y-auto custom-scroll space-y-5"></div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+        <button id="gradeAllBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors">
+          <i data-lucide="check-check" class="w-4 h-4"></i>
+          <span>Chấm toàn bộ 10 bài</span>
+        </button>
+        <button id="closeSummaryFooterBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition-colors">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Làm lại toàn bộ 50 câu?</h3>
+          <p class="text-sm text-slate-600 mt-1">Toàn bộ đáp án đã chọn và kết quả chấm điểm của cả 10 bài đọc sẽ được xóa để bạn luyện lại từ đầu.</p>
+        </div>
+      </div>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200">
+          Hủy
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700">
+          Xác nhận làm lại
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2"></div>
+
+  <script>
+    const QUIZ_DATA = [
+      // ==================== PART I: CLOZE TEST ====================
+      {
+        id: "p1-1",
+        part: 1,
+        partLabel: "Phần I · Cloze Test",
+        shortLabel: "Bài 1",
+        title: "VIETNAM'S CHANGING CITIES",
+        subtitle: "How does urbanisation affect people's lives in Vietnam?",
+        instruction: "Read the following passage and mark the letter A, B, C or D to indicate the correct option that best fits each of the numbered blanks 11 to 15.",
+        source: "Adapted from \"Vietnam's urbanization: At the crossroads of opportunity\", VietNamNet.",
+        paragraphs: [
+          "Vietnam is changing as more people move from the countryside to cities. This process is called urbanisation. Many move to Hanoi, Ho Chi Minh City and urban areas because they hope to find jobs and earn money. Cities offer factories, offices, schools and hospitals. These places give families chances to work, study and enjoy services. Urban growth can help the country develop its {{11}}. However, cities need plans to support growing populations.",
+          "Urbanisation also brings challenges. Moving to {{12}} city can mean a better life, but life is not always easy. In cities, roads are crowded, and traffic jams make travelling slow. Cars and motorbikes produce smoke, which makes the air dirty. Areas have problems with noise and dirty water. To {{13}} these problems, local governments need to build better roads, provide {{14}} public transport and create parks. People can help by taking buses, keeping public places clean and planting trees. They should work with neighbours to protect the environment. Some people enjoy city life, while {{15}} prefer the quiet countryside. Urbanisation can bring benefits, but cities must be planned carefully. With good planning, Vietnam can develop cities where people can live and work comfortably."
+        ],
+        questions: [
+          {
+            num: 11,
+            options: { A: "economic", B: "economy", C: "economist", D: "economically" },
+            answer: "B",
+            explanation: "Sau tính từ sở hữu \"its\" cần một danh từ chỉ đối tượng được phát triển → \"develop its economy\" (phát triển nền kinh tế). Loại A (tính từ), C (nhà kinh tế học — chỉ người), D (trạng từ)."
+          },
+          {
+            num: 12,
+            options: { A: "a", B: "an", C: "the", D: "Ø (no article)" },
+            answer: "A",
+            explanation: "\"city\" là danh từ đếm được số ít, bắt đầu bằng âm phụ âm /s/, được nhắc đến chung chung (chuyển đến một thành phố nào đó) → dùng mạo từ \"a\"."
+          },
+          {
+            num: 13,
+            options: { A: "look after", B: "deal with", C: "give up", D: "turn off" },
+            answer: "B",
+            explanation: "Cụm động từ \"deal with problems\" = giải quyết/xử lý các vấn đề. Các phương án khác sai nghĩa: look after (chăm sóc), give up (từ bỏ), turn off (tắt)."
+          },
+          {
+            num: 14,
+            options: { A: "reliable", B: "harmful", C: "polluted", D: "crowded" },
+            answer: "A",
+            explanation: "Để giải quyết ùn tắc và ô nhiễm, chính quyền cần cung cấp giao thông công cộng đáng tin cậy (\"reliable public transport\"). Các từ còn lại đều mang nghĩa tiêu cực: harmful (có hại), polluted (ô nhiễm), crowded (đông đúc)."
+          },
+          {
+            num: 15,
+            options: { A: "another", B: "others", C: "the other", D: "other" },
+            answer: "B",
+            explanation: "Cấu trúc tương phản \"Some people ..., while others ...\" (một số người..., trong khi những người khác...). Sau chỗ trống là động từ \"prefer\" (không có danh từ theo sau) nên dùng đại từ \"others\". Bẫy thường gặp: \"other\" cần danh từ số nhiều theo sau; \"another\" dùng cho số ít."
+          }
+        ]
+      },
+      {
+        id: "p1-2",
+        part: 1,
+        partLabel: "Phần I · Cloze Test",
+        shortLabel: "Bài 2",
+        title: "INTERCULTURAL DIALOGUE",
+        subtitle: "Learning about other cultures in school projects",
+        instruction: "Read the following passage and mark the letter A, B, C or D to indicate the correct option that best fits each of the numbered blanks 11 to 15.",
+        source: "Adapted from UNESCO, e-Platform on Intercultural Dialogue.",
+        paragraphs: [
+          "Learning about other cultures involves more than remembering national flags or famous dishes. A school project can encourage {{11}} understanding by inviting students to examine how people communicate and make decisions together. The aim is to ask thoughtful questions instead of judging unfamiliar behaviour too quickly.",
+          "During a group project, classmates receive {{12}} opportunity to explore a tradition through a story, a song or an everyday object. They should {{13}} why the tradition matters to the person describing it. A question asked politely can open a conversation that a short description alone cannot provide.",
+          "Listening also requires patience. A student may need time to explain an idea in another language. Interrupting or laughing can reduce the speaker's confidence, whereas showing {{14}} can make further discussion easier. Disagreement is possible, but it should focus on ideas rather than personal attacks.",
+          "In one trial, six groups began planning short presentations. Two groups did not finish their work, so only {{15}} of the groups presented their ideas at the final session. The unfinished groups were invited to discuss what support they needed. This approach made participation a learning process rather than a competition to display perfect knowledge of another culture."
+        ],
+        questions: [
+          {
+            num: 11,
+            options: { A: "culture", B: "cultures", C: "culturally", D: "cultural" },
+            answer: "D",
+            explanation: "Trước danh từ \"understanding\" cần một tính từ bổ nghĩa → \"cultural understanding\" (sự thấu hiểu văn hóa). Loại A, B (danh từ) và C (trạng từ)."
+          },
+          {
+            num: 12,
+            options: { A: "an", B: "a", C: "Ø (no article)", D: "the" },
+            answer: "A",
+            explanation: "\"opportunity\" là danh từ đếm được số ít, bắt đầu bằng âm nguyên âm /ɒ/ và nhắc đến chung chung → dùng mạo từ \"an\" (receive an opportunity)."
+          },
+          {
+            num: 13,
+            options: { A: "set off", B: "give up", C: "find out", D: "take after" },
+            answer: "C",
+            explanation: "\"find out\" = tìm hiểu, khám phá lý do tại sao truyền thống đó có ý nghĩa. Loại A (set off: khởi hành), B (give up: từ bỏ), D (take after: giống ai trong gia đình)."
+          },
+          {
+            num: 14,
+            options: { A: "hostility", B: "impatience", C: "respect", D: "superiority" },
+            answer: "C",
+            explanation: "Liên từ \"whereas\" thể hiện sự tương phản giữa hành vi tiêu cực (ngắt lời, cười nhạo) và thái độ tích cực giúp cuộc thảo luận dễ dàng hơn → \"showing respect\" (thể hiện sự tôn trọng). Các từ còn lại đều tiêu cực: hostility (thù địch), impatience (thiếu kiên nhẫn), superiority (tự cao)."
+          },
+          {
+            num: 15,
+            options: { A: "some", B: "none", C: "all", D: "half" },
+            answer: "A",
+            explanation: "Có 6 nhóm tham gia, 2 nhóm chưa hoàn thành → còn 4 nhóm trình bày (4/6 không phải none = 0, không phải all = 6, không phải half = 3) → chỉ có \"some\" (một số) là chính xác."
+          }
+        ]
+      },
+      {
+        id: "p1-3",
+        part: 1,
+        partLabel: "Phần I · Cloze Test",
+        shortLabel: "Bài 3",
+        title: "COMMUNITY TOOL LIBRARY",
+        subtitle: "Sharing household tools and reducing waste",
+        instruction: "Read the following passage and mark the letter A, B, C or D to indicate the correct option that best fits each of the numbered blanks 11 to 15.",
+        source: "Adapted from UNEP, Zero Waste 101.",
+        paragraphs: [
+          "Many household tools spend most of their lives in a cupboard. A drill may be used for one short task and then remain untouched for months. Sharing such items can make better use of materials and reduce the demand for new products. However, a successful sharing scheme needs careful {{11}}.",
+          "Consider a community tool library. Members borrow equipment for {{12}} small annual fee instead of buying everything themselves. Before collecting an item, they should {{13}} an online form stating when they will return it. Clear records help the next borrower plan a repair or a project. Borrowers receive a reminder before the return date.",
+          "The library also checks items between loans. If a tool develops a fault, it is removed from the shelf until someone qualified can repair it. The aim is to extend each product's useful life while maintaining {{14}}, rather than lend damaged equipment simply to increase the number of loans.",
+          "In a trial month, members requested twenty items, but only five were available on the dates required. Thus, {{15}} of the requested items could be supplied when needed. This result helped volunteers identify which tools were in greatest demand and decide what to add next."
+        ],
+        questions: [
+          {
+            num: 11,
+            options: { A: "organise", B: "organisation", C: "organisational", D: "organised" },
+            answer: "B",
+            explanation: "Sau tính từ \"careful\" cần một danh từ → \"careful organisation\" (sự tổ chức cẩn thận). Loại A (động từ), C (tính từ), D (tính từ/phân từ)."
+          },
+          {
+            num: 12,
+            options: { A: "the", B: "Ø (no article)", C: "a", D: "an" },
+            answer: "C",
+            explanation: "Cụm danh từ đếm được số ít \"small annual fee\" (một khoản phí thường niên nhỏ), bắt đầu bằng âm phụ âm /s/ và nhắc đến lần đầu → dùng mạo từ \"a\"."
+          },
+          {
+            num: 13,
+            options: { A: "give away", B: "break down", C: "fill in", D: "turn up" },
+            answer: "C",
+            explanation: "\"fill in an online form\" = điền vào biểu mẫu trực tuyến. Loại A (give away: tặng/cho đi), B (break down: hỏng hóc), D (turn up: xuất hiện)."
+          },
+          {
+            num: 14,
+            options: { A: "competition", B: "privacy", C: "safety", D: "popularity" },
+            answer: "C",
+            explanation: "Dụng cụ bị lỗi được cất khỏi kệ để sửa chữa thay vì cho mượn đồ hỏng → mục tiêu là duy trì sự an toàn (\"maintaining safety\"). Loại competition (cạnh tranh), privacy (riêng tư), popularity (sự phổ biến)."
+          },
+          {
+            num: 15,
+            options: { A: "a quarter", B: "all", C: "half", D: "three quarters" },
+            answer: "A",
+            explanation: "Thành viên yêu cầu 20 món nhưng chỉ có 5 món sẵn có → tỷ lệ là 5/20 = 1/4 = \"a quarter\" (một phần tư). Loại all (100%), half (1/2), three quarters (3/4)."
+          }
+        ]
+      },
+      {
+        id: "p1-4",
+        part: 1,
+        partLabel: "Phần I · Cloze Test",
+        shortLabel: "Bài 4",
+        title: "STAY SAFE ON YOUR TRAVELS",
+        subtitle: "Essential safety tips when traveling abroad",
+        instruction: "Read the following passage and mark the letter A, B, C or D to indicate the correct option that best fits each of the numbered blanks 11 to 15.",
+        source: "Grade 12 Practice Worksheet — Cloze Test 4.",
+        paragraphs: [
+          "Traveling abroad can be a wonderful experience, but safety should always come first. Before your trip, you should do {{11}} research about your destination. Read travelers' reviews and ask local people for information. It is also helpful to {{12}} some basic words and phrases in the local language before you go.",
+          "When traveling, avoid carrying too much cash. Instead, use credit cards when possible and keep a small amount of local currency for daily expenses. You can use {{13}} ATM at the airport to get some local money after arriving.",
+          "In addition, you should share your {{14}} with trusted friends or family members and contact them regularly. Always pay attention to your surroundings, stay away from dangerous areas and plan your trip {{15}} to avoid unexpected problems. Buying travel insurance before leaving home is also a good way to protect yourself and enjoy a more relaxing journey."
+        ],
+        questions: [
+          {
+            num: 11,
+            options: { A: "some", B: "many", C: "little", D: "lot of" },
+            answer: "A",
+            explanation: "\"research\" là danh từ không đếm được. Trong câu khẳng định mang nghĩa tích cực (nên tìm hiểu một chút thông tin), dùng \"some\". Bẫy: \"many\" chỉ đi với danh từ đếm được số nhiều; \"little\" mang nghĩa gần như không (tiêu cực); \"lot of\" thiếu \"a\" (phải là \"a lot of\")."
+          },
+          {
+            num: 12,
+            options: { A: "give up", B: "pick up", C: "look after", D: "look for" },
+            answer: "B",
+            explanation: "\"pick up\" (a language / basic words and phrases) = học nhanh/tiếp thu một số từ và cụm từ cơ bản. Loại A (từ bỏ), C (chăm sóc), D (tìm kiếm)."
+          },
+          {
+            num: 13,
+            options: { A: "a", B: "the", C: "an", D: "Ø" },
+            answer: "C",
+            explanation: "\"ATM\" được phát âm là /ˌeɪ.tiːˈem/, bắt đầu bằng âm nguyên âm /eɪ/ → dùng mạo từ \"an\". Lưu ý luôn xét theo phiên âm chứ không chỉ nhìn chữ cái đầu."
+          },
+          {
+            num: 14,
+            options: { A: "currency", B: "insurance", C: "itinerary", D: "surroundings" },
+            answer: "C",
+            explanation: "\"itinerary\" = lịch trình chuyến đi (chia sẻ lịch trình với bạn bè hoặc gia đình đáng tin cậy để đảm bảo an toàn). Loại currency (tiền tệ), insurance (bảo hiểm), surroundings (môi trường xung quanh)."
+          },
+          {
+            num: 15,
+            options: { A: "carefully", B: "careful", C: "care", D: "caring" },
+            answer: "A",
+            explanation: "Cần một trạng từ bổ nghĩa cho động từ \"plan\" → \"plan your trip carefully\" (lên kế hoạch chuyến đi một cách cẩn thận). Loại B (tính từ), C (danh từ/động từ), D (tính từ: chu đáo)."
+          }
+        ]
+      },
+      {
+        id: "p1-5",
+        part: 1,
+        partLabel: "Phần I · Cloze Test",
+        shortLabel: "Bài 5",
+        title: "MARIE CURIE – A WOMAN WHO CHANGED THE WORLD",
+        subtitle: "The life and scientific legacy of Marie Curie",
+        instruction: "Read the following passage and mark the letter A, B, C or D to indicate the correct option that best fits each of the numbered blanks 11 to 15.",
+        source: "Adapted from: Marie Curie – The Scientist (Marie Curie UK) and The Biography of Marie Curie (Education Bureau, Hong Kong).",
+        paragraphs: [
+          "Marie Curie was a scientist born in Poland in 1867. As a child, she loved learning and was interested in science. Her family did not have much money, but she continued studying and moved to Paris to study at {{11}} university. She studied physics and mathematics. In Paris, she met Pierre Curie. They worked together and made discoveries. Her {{12}} helped her continue her work when life was difficult. In 1903, Marie and Pierre received the Nobel Prize in Physics for their research on radioactivity.",
+          "After Pierre died, Marie decided to {{13}} with her scientific work. She became a teacher at the University of Paris and continued her research. In 1911, she received a second Nobel Prize, this time in Chemistry. She was the first person to win Nobel Prizes in two sciences. Marie's work helped scientists learn about nature and medicine. She worked in a small laboratory and studied. Her discoveries were important because they helped science move forward. Today, students learn about Marie Curie and her {{14}}. We can also learn from {{15}} scientists who work hard and try to help the world. Her life teaches us to be curious, patient, and determined."
+        ],
+        questions: [
+          {
+            num: 11,
+            options: { A: "a", B: "an", C: "the", D: "Ø" },
+            answer: "A",
+            explanation: "\"university\" bắt đầu bằng chữ cái \"u\" nhưng phiên âm là /ˌjuː.nɪˈvɜː.sə.ti/ (bắt đầu bằng âm phụ âm /j/) → dùng mạo từ \"a\" thay vì \"an\". Đây là bẫy phát âm mạo từ kinh điển trong đề thi Tiếng Anh 12."
+          },
+          {
+            num: 12,
+            options: { A: "determine", B: "determined", C: "determination", D: "determinedly" },
+            answer: "C",
+            explanation: "Sau tính từ sở hữu \"Her\" cần một danh từ làm chủ ngữ → \"Her determination\" (sự quyết tâm của bà). Loại A (động từ), B (tính từ), D (trạng từ)."
+          },
+          {
+            num: 13,
+            options: { A: "give up", B: "carry on", C: "turn off", D: "look after" },
+            answer: "B",
+            explanation: "\"carry on with sth\" = tiếp tục làm việc gì (sau khi chồng mất, bà vẫn tiếp tục công trình khoa học). Loại A (từ bỏ), C (tắt), D (chăm sóc)."
+          },
+          {
+            num: 14,
+            options: { A: "discoveries", B: "achievements", C: "experiments", D: "inventions" },
+            answer: "B",
+            explanation: "Đoạn văn nhắc đến hai giải Nobel và những đóng góp to lớn của bà → \"achievements\" (những thành tựu) là từ bao quát và phù hợp nhất (từ \"discoveries\" cũng đã được dùng ở ngay câu trước)."
+          },
+          {
+            num: 15,
+            options: { A: "another", B: "others", C: "the other", D: "other" },
+            answer: "D",
+            explanation: "Sau chỗ trống có danh từ đếm được số nhiều \"scientists\" (không giới hạn số lượng cụ thể) → dùng \"other + N (số nhiều)\". Bẫy: \"others\" đứng một mình không có danh từ theo sau; \"another\" đi với danh từ số ít."
+          }
+        ]
+      },
+
+      // ==================== PART II: TEXT COMPLETION ====================
+      {
+        id: "p2-1",
+        part: 2,
+        partLabel: "Phần II · Text Completion",
+        shortLabel: "Bài 1",
+        title: "PREPARING FOR THE FUTURE JOB MARKET",
+        subtitle: "What do young people need to find a good job?",
+        instruction: "Read the following passage and mark the letter A, B, C or D to indicate the option that best fits each of the numbered blanks from 16 to 20.",
+        source: "Adapted from: International Labour Organization (ILO), From education to decent jobs: Why career development support matters for Viet Nam's youth? (27 August 2025).",
+        paragraphs: [
+          "The job market is changing quickly because of technology and new ways of working. Today, many companies need workers who have good communication skills, can use computers and work well with others. Over the past few years, many employers {{16}} when choosing new workers. A good education is important, but it is not the only thing that companies look for. They also want people {{17}}. These skills help workers complete tasks and solve problems at work.",
+          "Finding a good job is not always easy, especially for young people who have just left school or university. Some graduates have good knowledge but little work experience. {{18}} As a result, they may find it difficult to get their first job. Schools can help students prepare for their future careers by providing career advice and information about different jobs. Students should also take part in activities that give them useful experience.",
+          "To prepare for the future, young people need to develop different skills. {{19}} These abilities can help them become more confident and successful at work. Although having a university degree can create more job opportunities, {{20}}. Therefore, students should continue learning and improving themselves to meet the needs of the changing job market."
+        ],
+        questions: [
+          {
+            num: 16,
+            options: {
+              A: "have placed greater importance on practical skills and the ability to learn new tasks",
+              B: "has placed greater importance on practical skills and the ability to learn new tasks",
+              C: "are placing greater importance on practical skills and the ability to learn new tasks",
+              D: "have been place greater importance on practical skills and the ability to learn new tasks"
+            },
+            answer: "A",
+            explanation: "Dấu hiệu thời gian \"Over the past few years\" dùng thì hiện tại hoàn thành (have/has + V3/ed). Chủ ngữ \"many employers\" là số nhiều → dùng \"have placed\". Loại B (has cho số ít), C (sai thì), D (sai ngữ pháp \"have been place\")."
+          },
+          {
+            num: 17,
+            options: {
+              A: "which can communicate clearly, work in teams and solve problems in different situations",
+              B: "whose communication skills, teamwork and problem-solving abilities are important in the workplace",
+              C: "who can communicate clearly, work in teams and solve problems in different situations",
+              D: "whom can communicate clearly, work in teams and solve problems in different situations"
+            },
+            answer: "C",
+            explanation: "Đại từ quan hệ thay thế cho danh từ chỉ người \"people\" và đóng vai trò chủ ngữ trước động từ \"can communicate\" → dùng \"who\". Loại A (which cho vật), D (whom chỉ làm tân ngữ), B (diễn đạt kém tự nhiên về năng lực của ứng viên)."
+          },
+          {
+            num: 18,
+            options: {
+              A: "Many companies offer training courses to help their experienced workers improve their professional skills.",
+              B: "This lack of practical experience can make it harder for them to compete with other job seekers.",
+              C: "Some employers also provide their workers with comfortable offices and modern equipment.",
+              D: "Many people choose to work in different countries because they want to discover new cultures."
+            },
+            answer: "B",
+            explanation: "Câu trước nêu thực trạng sinh viên tốt nghiệp có ít kinh nghiệm làm việc (\"little work experience\"), câu sau nêu hệ quả \"As a result, they may find it difficult to get their first job\". Câu B nối mạch logic chặt chẽ qua cụm \"This lack of practical experience\"."
+          },
+          {
+            num: 19,
+            options: {
+              A: "They should improve their communication skills, learning new technology and to solve problems effectively.",
+              B: "They should communicate clearly, learning new technology and solve problems effectively.",
+              C: "They should communicating clearly, learn new technology and solving problems effectively.",
+              D: "They should communicate clearly, learn new technology and solve problems effectively."
+            },
+            answer: "D",
+            explanation: "Cấu trúc song song (parallel structure) sau động từ khuyết thiếu \"should\" yêu cầu cả 3 động từ đều ở dạng nguyên mẫu không \"to\": communicate ..., learn ... and solve .... Các phương án A, B, C đều phá vỡ cấu trúc song song."
+          },
+          {
+            num: 20,
+            options: {
+              A: "young people also need practical experience and useful skills to meet employers' expectations",
+              B: "many companies have already offered higher salaries to their most experienced workers",
+              C: "employers are becoming less interested in the education and abilities of their workers",
+              D: "some workers prefer to stay in their current jobs rather than look for new opportunities"
+            },
+            answer: "A",
+            explanation: "Mệnh đề nhượng bộ \"Although having a university degree can create more job opportunities,...\" cần vế chính đối lập chỉ ra rằng bằng cấp thôi chưa đủ → người trẻ vẫn cần kinh nghiệm thực tế và kỹ năng hữu ích (A), khớp với câu kết \"Therefore, students should continue learning...\"."
+          }
+        ]
+      },
+      {
+        id: "p2-2",
+        part: 2,
+        partLabel: "Phần II · Text Completion",
+        shortLabel: "Bài 2",
+        title: "ACCESS TO PUBLIC TRANSPORT",
+        subtitle: "Designing connected and accessible urban transport",
+        instruction: "Read the following passage and mark the letter A, B, C or D to indicate the option that best fits each of the numbered blanks from 16 to 20.",
+        source: "Adapted from UN-Habitat, More countries collecting data on Access to Public Transport.",
+        paragraphs: [
+          "As towns grow, homes and essential services can become farther apart. A new road may carry more vehicles without helping people who cannot drive. The transport needs of the population {{16}}.",
+          "One useful approach is to connect walking routes with reliable public transport. Good planning involves {{17}}. For example, a bus stop is more useful when people can reach it safely from nearby streets. Planners should pay attention to residents {{18}}, including older people and people with disabilities.",
+          "Consider a fictional town that has built a new bus station beside a busy road. {{19}}, many residents still avoid using it. A crossing and a direct footpath could make the service easier to reach without adding another road for cars.",
+          "Transport improvements should reflect where people need to go. Asking residents about their journeys can reveal barriers that a map alone may hide. The lesson is that {{20}}. Better connections can give more people access to opportunities, even when they do not own a vehicle. This makes access, rather than traffic speed alone, a useful measure of progress."
+        ],
+        questions: [
+          {
+            num: 16,
+            options: {
+              A: "have became more complex",
+              B: "has become more complex",
+              C: "has became more complex",
+              D: "have become more complex"
+            },
+            answer: "D",
+            explanation: "Chủ ngữ chính là \"The transport needs\" (danh từ số nhiều) → chia \"have\". Quá khứ phân từ (V3) của \"become\" là \"become\" (become - became - become). Do đó \"have become more complex\" là đúng. Loại A, C (sai V3 \"became\"), loại B (\"has\" dùng cho số ít)."
+          },
+          {
+            num: 17,
+            options: {
+              A: "improving paths, checking crossings and connecting services",
+              B: "to improve paths, checking crossings and connecting services",
+              C: "improving paths, to check crossings and connecting services",
+              D: "improving paths, checking crossings and to connect services"
+            },
+            answer: "A",
+            explanation: "Động từ \"involve + V-ing\" kết hợp cấu trúc song song → cả 3 hành động đều chia V-ing: \"improving ..., checking ... and connecting ...\"."
+          },
+          {
+            num: 18,
+            options: {
+              A: "who face difficulties when travelling",
+              B: "who study the history of road names",
+              C: "who sell vehicles to international companies",
+              D: "who design new engines for private cars"
+            },
+            answer: "A",
+            explanation: "Vế sau liệt kê ví dụ \"including older people and people with disabilities\" (người lớn tuổi và người khuyết tật) → khớp nghĩa với nhóm cư dân gặp khó khăn khi di chuyển (\"who face difficulties when travelling\")."
+          },
+          {
+            num: 19,
+            options: {
+              A: "Although every home has a safe direct path to it",
+              B: "Because crossing the road is difficult",
+              C: "Although residents have no need to cross the road",
+              D: "Because the station has no road beside it"
+            },
+            answer: "B",
+            explanation: "Bến xe buýt xây bên cạnh con đường đông đúc (\"busy road\") và câu sau đề xuất thêm lối sang đường (\"crossing\"). Nguyên nhân cư dân ngại dùng là vì sang đường rất khó khăn (\"Because crossing the road is difficult\")."
+          },
+          {
+            num: 20,
+            options: {
+              A: "owning a private car should be a condition for using public services",
+              B: "building a station removes the need to study residents' journeys",
+              C: "a transport service works better when its surroundings make it accessible",
+              D: "traffic speed is the only reliable sign of successful transport planning"
+            },
+            answer: "C",
+            explanation: "Toàn đoạn nhấn mạnh khả năng tiếp cận (\"access\", \"Better connections\") quan trọng hơn chỉ tốc độ giao thông → bài học rút ra là dịch vụ giao thông hoạt động hiệu quả hơn khi khu vực xung quanh giúp người dân dễ tiếp cận (C)."
+          }
+        ]
+      },
+      {
+        id: "p2-3",
+        part: 2,
+        partLabel: "Phần II · Text Completion",
+        shortLabel: "Bài 3",
+        title: "WANGARI MAATHAI & THE GREEN BELT MOVEMENT",
+        subtitle: "Connecting environmental protection with community action",
+        instruction: "Read the following passage and mark the letter A, B, C or D to indicate the option that best fits each of the numbered blanks from 16 to 20.",
+        source: "Adapted from United Nations, Wangari Maathai; Norwegian Nobel Institute, Wangari Maathai, 2004.",
+        paragraphs: [
+          "Wangari Maathai was a Kenyan environmental campaigner who connected the protection of nature with improvements in people's lives. In 1977, she founded the Green Belt Movement. Her work with local communities {{16}}.",
+          "The movement encouraged women to take part in {{17}}. These activities offered a practical response to environmental damage. Maathai listened to people {{18}}. Their experiences helped show why protecting trees mattered to everyday life, rather than being a distant scientific concern.",
+          "Her work also connected environmental protection with participation and peace. {{19}}, she encouraged people to work together on changes they could begin locally. Planting a tree was a visible action, but cooperation helped turn separate actions into a wider movement.",
+          "In 2004, Maathai received the Nobel Peace Prize. The award recognised links between sustainable development, democracy and peace. Her example suggests that {{20}}. It reminds young people that a large problem need not prevent them from taking a useful first step. Lasting change can grow when that step is supported by knowledge, shared responsibility and the willingness to continue working with others."
+        ],
+        questions: [
+          {
+            num: 16,
+            options: {
+              A: "has inspire environmental action",
+              B: "has inspired environmental action",
+              C: "have inspired environmental action",
+              D: "have inspire environmental action"
+            },
+            answer: "B",
+            explanation: "Chủ ngữ \"Her work\" là danh từ không đếm được (số ít) → chia hiện tại hoàn thành số ít \"has + V3/ed\" = \"has inspired\". Loại A, D (sai dạng động từ \"inspire\"), loại C (\"have\" dùng cho số nhiều)."
+          },
+          {
+            num: 17,
+            options: {
+              A: "growing seedlings, planting trees and caring for them",
+              B: "to grow seedlings, planting trees and caring for them",
+              C: "growing seedlings, to plant trees and caring for them",
+              D: "growing seedlings, planting trees and to care for them"
+            },
+            answer: "A",
+            explanation: "Sau giới từ \"in\" (take part in) dùng danh động từ V-ing, kết hợp cấu trúc song song → cả 3 hành động đều chia V-ing: \"growing ..., planting ... and caring ...\"."
+          },
+          {
+            num: 18,
+            options: {
+              A: "whose daily lives depended on healthy land",
+              B: "whose only interest was collecting sports prizes",
+              C: "whose main task was designing spacecraft",
+              D: "whose work focused on building computer games"
+            },
+            answer: "A",
+            explanation: "Câu tiếp theo giải thích trải nghiệm của họ cho thấy bảo vệ cây cối gắn với đời sống hằng ngày → khớp hoàn toàn với A (\"whose daily lives depended on healthy land\": những người có đời sống hằng ngày phụ thuộc vào đất đai màu mỡ)."
+          },
+          {
+            num: 19,
+            options: {
+              A: "Although people could solve every environmental problem without cooperation",
+              B: "Because local cooperation had no connection with environmental protection",
+              C: "Although no one in the communities depended on natural resources",
+              D: "Because environmental problems affected communities directly"
+            },
+            answer: "D",
+            explanation: "Vì các vấn đề môi trường tác động trực tiếp đến cộng đồng (\"Because environmental problems affected communities directly\"), bà khuyến khích mọi người cùng hợp tác hành động tại địa phương. Các đáp án A, B, C đều mâu thuẫn với nội dung bài đọc."
+          },
+          {
+            num: 20,
+            options: {
+              A: "major environmental problems can be solved only by famous individuals",
+              B: "environmental progress can grow from informed community action",
+              C: "planting trees makes cooperation and participation unnecessary",
+              D: "international recognition must come before people start helping locally"
+            },
+            answer: "B",
+            explanation: "Hai câu cuối nhấn mạnh thay đổi lâu dài bắt nguồn từ bước đi đầu tiên kết hợp với kiến thức, trách nhiệm chung và tinh thần hợp tác → khớp với B (\"environmental progress can grow from informed community action\")."
+          }
+        ]
+      },
+      {
+        id: "p2-4",
+        part: 2,
+        partLabel: "Phần II · Text Completion",
+        shortLabel: "Bài 4",
+        title: "ENVIRONMENTAL PROTECTION",
+        subtitle: "Climate change, biodiversity conservation, and pollution",
+        instruction: "Read the following passage and mark the letter A, B, C or D to indicate the option that best fits each of the numbered blanks from 16 to 20.",
+        source: "Grade 12 Practice Worksheet — Text Completion 4.",
+        paragraphs: [
+          "In today's rapidly changing world, the issue of environmental protection {{16}}. With ecosystems facing unprecedented threats from human activities, it is imperative that we take concerted action to safeguard the environment for future generations.",
+          "Environmental protection encompasses a wide range of initiatives aimed at preserving the natural world and minimizing human impact on ecosystems. One of the most pressing concerns is climate change, driven primarily by the emission of greenhouse gases such as carbon dioxide and methane. The consequences of climate change, {{17}}, are far-reaching. Another critical aspect of environmental protection is the conservation of natural habitats and biodiversity. Human activities such as deforestation, habitat destruction, and overexploitation of resources have led to a dramatic decline in global biodiversity. Protecting habitats and implementing conservation measures are essential {{18}} and ensuring the survival of countless species.",
+          "{{19}}. Whether it is air pollution from vehicle emissions and industrial activities, water pollution from agricultural runoff and wastewater discharge, or plastic pollution in oceans and waterways, the impacts of pollution are profound and far-reaching. Addressing pollution requires concerted efforts to reduce emissions, {{20}}, and promote sustainable alternatives."
+        ],
+        questions: [
+          {
+            num: 16,
+            options: {
+              A: "has become more pressing than ever before",
+              B: "has been become more pressing than ever before",
+              C: "become more pressing than ever before",
+              D: "became more pressing than ever before"
+            },
+            answer: "A",
+            explanation: "Cụm \"than ever before\" (hơn bao giờ hết) đi với thì hiện tại hoàn thành. Chủ ngữ \"the issue\" (số ít) và động từ \"become\" là nội động từ (không chia bị động) → chọn \"has become\" (A)."
+          },
+          {
+            num: 17,
+            options: {
+              A: "which are included rising temperatures, extreme weather events",
+              B: "which is included rising temperatures, extreme weather events",
+              C: "which includes rising temperatures, extreme weather events",
+              D: "which include rising temperatures, extreme weather event"
+            },
+            answer: "D",
+            explanation: "Mệnh đề quan hệ bổ nghĩa cho danh từ số nhiều \"The consequences\" (những hệ quả của biến đổi khí hậu) ở thể chủ động → phải dùng \"which include\" (D). Loại A, B (sai thể bị động) và C (sai hòa hợp chủ ngữ số ít \"includes\"). (Lưu ý: đề gốc in hơi thiếu chữ \"s\" ở từ \"event\")."
+          },
+          {
+            num: 18,
+            options: {
+              A: "for maintaining the balance of ecosystems",
+              B: "to maintaining the balance of ecosystem",
+              C: "to maintain balance of ecosystems",
+              D: "for maintaining balance of ecosystems"
+            },
+            answer: "A",
+            explanation: "Phía sau có \"and ensuring the survival...\" (V-ing) → cần cấu trúc song song \"essential for + V-ing\" (for maintaining ... and ensuring ...). Ngoài ra danh từ \"balance\" đã xác định bởi \"of ecosystems\" nên cần mạo từ \"the\" → chọn A."
+          },
+          {
+            num: 19,
+            options: {
+              A: "Furthermore, pollution poses a significant threat to the environment and human health",
+              B: "Although pollution poses a significant threat to the environment and human health",
+              C: "However, pollution poses a significant threat to the environment and human health",
+              D: "Therefore, pollution poses a significant threat to the environment and human health"
+            },
+            answer: "A",
+            explanation: "Đoạn trước đã bàn về biến đổi khí hậu và suy giảm đa dạng sinh học, đoạn này bổ sung thêm một mối đe dọa lớn nữa là ô nhiễm → dùng trạng từ nối bổ sung \"Furthermore\" (Hơn nữa). Loại B (Although không đứng làm câu đơn), C (tương phản), D (kết quả)."
+          },
+          {
+            num: 20,
+            options: {
+              A: "to improve waste management practices",
+              B: "improving waste management practices",
+              C: "improve waste management practices",
+              D: "improved waste management practices"
+            },
+            answer: "C",
+            explanation: "Cấu trúc song song trong chuỗi liệt kê 3 động từ sau \"efforts to\": \"to reduce emissions, improve waste management practices, and promote sustainable alternatives\". Vì \"to\" đã đặt trước động từ đầu và không lặp lại ở \"and promote\" nên động từ ở giữa dùng nguyên mẫu không \"to\" là \"improve\"."
+          }
+        ]
+      },
+      {
+        id: "p2-5",
+        part: 2,
+        partLabel: "Phần II · Text Completion",
+        shortLabel: "Bài 5",
+        title: "BUILDING BETTER CITIES FOR THE FUTURE",
+        subtitle: "Urbanisation, affordable housing, and sustainable cities",
+        instruction: "Read the following passage and mark the letter A, B, C or D to indicate the option that best fits each of the numbered blanks from 16 to 20.",
+        source: "Source: Adapted from the United Nations, Sustainable Development Goals – Goal 11: Sustainable Cities.",
+        paragraphs: [
+          "Urbanisation has become an important feature of modern society. As cities continue to grow, more people move from the countryside to urban areas in search of employment, education and better living conditions. Many urban centres {{16}} in recent decades. This growth creates opportunities for economic development, but it also increases the demand for housing, clean water and other essential services. Local authorities need to introduce effective policies {{17}}.",
+          "One major challenge is the increasing cost of housing. In many large cities, low-income families find it difficult to afford comfortable and safe homes. Some people have to live far away from their workplaces, which makes their daily journeys longer and more expensive. {{18}} This would allow people to live closer to their workplaces and reduce the pressure on crowded city centres.",
+          "Another important issue is the environment. Rapid urban expansion can lead to the loss of natural areas and increase the risk of flooding. Cities should invest in better drainage systems, protect existing green spaces and develop more environmentally friendly buildings. Although creating sustainable cities requires considerable investment, {{19}}. However, these changes require long-term planning and cooperation from both local authorities and residents. {{20}}, urban areas can provide a healthier and more comfortable environment for future generations."
+        ],
+        questions: [
+          {
+            num: 16,
+            options: {
+              A: "have experienced major changes in population size and urban development",
+              B: "has experienced major changes in population size and urban development",
+              C: "experiencing major changes in population size and urban development",
+              D: "experiences major changes in population size and urban development"
+            },
+            answer: "A",
+            explanation: "Dấu hiệu thời gian \"in recent decades\" (trong những thập kỷ gần đây) đi với thì hiện tại hoàn thành. Chủ ngữ \"Many urban centres\" là số nhiều → dùng \"have experienced\" (A). Loại B (số ít), C (thiếu động từ chính), D (sai thì và chia số ít)."
+          },
+          {
+            num: 17,
+            options: {
+              A: "which can ensure that urban growth meets the needs of all residents",
+              B: "who can ensure that urban growth meets the needs of all residents",
+              C: "where urban growth can ensure the needs of all residents",
+              D: "whose urban growth can ensure that all residents meet their needs"
+            },
+            answer: "A",
+            explanation: "Đại từ quan hệ thay thế cho danh từ chỉ vật \"effective policies\" (các chính sách hiệu quả) và làm chủ ngữ cho \"can ensure\" → dùng \"which\" (A). Bẫy thường gặp: \"who\" chỉ dùng cho người, không dùng cho \"policies\"."
+          },
+          {
+            num: 18,
+            options: {
+              A: "The development of international tourism creates more jobs in coastal regions.",
+              B: "Many young people are interested in studying technology at universities.",
+              C: "Public libraries provide useful resources for people of different ages.",
+              D: "Building affordable housing in suburban areas can help address this problem."
+            },
+            answer: "D",
+            explanation: "Đoạn văn nói về giá nhà tăng cao khiến người thu nhập thấp phải sống xa nơi làm việc. Câu sau nói \"This would allow people to live closer to their workplaces and reduce the pressure on crowded city centres\" → khớp hoàn toàn với giải pháp xây nhà ở giá phải chăng ở vùng ngoại ô (D)."
+          },
+          {
+            num: 19,
+            options: {
+              A: "it can improve public health, protect natural resources and create better living conditions",
+              B: "it can improve public health, protecting natural resources and better living conditions",
+              C: "it improves public health, the protection of natural resources and creating better living conditions",
+              D: "it can improve public health, natural resources are protected and create better living conditions"
+            },
+            answer: "A",
+            explanation: "Cấu trúc song song sau động từ khuyết thiếu \"can\" gồm 3 động từ nguyên mẫu: \"improve ..., protect ... and create ...\" (A). Các đáp án B, C, D đều mắc lỗi không song song về cấu trúc ngữ pháp."
+          },
+          {
+            num: 20,
+            options: {
+              A: "If governments plan carefully and invest in essential infrastructure",
+              B: "Because urban populations continue to increase every year",
+              C: "Although many people prefer living in large and modern cities",
+              D: "Despite the growing demand for housing and public services"
+            },
+            answer: "A",
+            explanation: "Vế sau nêu kết quả tích cực có điều kiện (\"urban areas can provide a healthier and more comfortable environment...\") → cần mệnh đề điều kiện loại 1 bắt đầu bằng \"If\" (A): Nếu chính phủ quy hoạch cẩn thận và đầu tư hạ tầng thiết yếu..."
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "eng12_quiz_state_v1";
+
+    let state = {
+      currentPassageIdx: 0,
+      mode: "practice", // "practice" | "exam"
+      answers: {}, // { "p1-1:11": "B" }
+      gradedPassages: {}, // { "p1-1": true }
+      activeBlankNum: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state.currentPassageIdx = typeof parsed.currentPassageIdx === "number" && parsed.currentPassageIdx >= 0 && parsed.currentPassageIdx < QUIZ_DATA.length ? parsed.currentPassageIdx : 0;
+            state.mode = parsed.mode === "exam" ? "exam" : "practice";
+            state.answers = parsed.answers && typeof parsed.answers === "object" ? parsed.answers : {};
+            state.gradedPassages = parsed.gradedPassages && typeof parsed.gradedPassages === "object" ? parsed.gradedPassages : {};
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentPassageIdx: state.currentPassageIdx,
+          mode: state.mode,
+          answers: state.answers,
+          gradedPassages: state.gradedPassages
+        }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 2400);
+    }
+
+    function getAnswerKey(passageId, qNum) {
+      return `${passageId}:${qNum}`;
+    }
+
+    function isQuestionRevealed(passageId, qNum) {
+      if (state.gradedPassages[passageId]) return true;
+      if (state.mode === "practice" && state.answers[getAnswerKey(passageId, qNum)]) return true;
+      return false;
+    }
+
+    function getPassageStats(passage) {
+      let answered = 0;
+      let correct = 0;
+      for (const q of passage.questions) {
+        const chosen = state.answers[getAnswerKey(passage.id, q.num)];
+        if (chosen) {
+          answered++;
+          if (chosen === q.answer) correct++;
+        }
+      }
+      return { answered, correct, total: passage.questions.length };
+    }
+
+    function getOverallStats() {
+      let totalQ = 0;
+      let totalAnswered = 0;
+      let totalCorrect = 0;
+      let part1Correct = 0;
+      let part1Total = 0;
+      let part2Correct = 0;
+      let part2Total = 0;
+
+      for (const p of QUIZ_DATA) {
+        const s = getPassageStats(p);
+        totalQ += s.total;
+        totalAnswered += s.answered;
+        totalCorrect += s.correct;
+        if (p.part === 1) {
+          part1Total += s.total;
+          part1Correct += s.correct;
+        } else {
+          part2Total += s.total;
+          part2Correct += s.correct;
+        }
+      }
+      return { totalQ, totalAnswered, totalCorrect, part1Correct, part1Total, part2Correct, part2Total };
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      const passage = QUIZ_DATA[state.currentPassageIdx];
+      const overall = getOverallStats();
+
+      // Update mode buttons
+      const pBtn = document.getElementById("modePracticeBtn");
+      const eBtn = document.getElementById("modeExamBtn");
+      if (state.mode === "practice") {
+        pBtn.className = "px-2.5 py-1.5 text-xs font-semibold rounded-md bg-white text-indigo-700 shadow-xs";
+        eBtn.className = "px-2.5 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900";
+      } else {
+        eBtn.className = "px-2.5 py-1.5 text-xs font-semibold rounded-md bg-white text-indigo-700 shadow-xs";
+        pBtn.className = "px-2.5 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900";
+      }
+
+      // Header progress text
+      document.getElementById("headerProgressText").textContent = `${overall.totalAnswered}/${overall.totalQ} câu`;
+
+      // Part tabs
+      const tab1 = document.getElementById("tabPart1");
+      const tab2 = document.getElementById("tabPart2");
+      if (passage.part === 1) {
+        tab1.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-xs";
+        tab2.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200";
+      } else {
+        tab2.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-xs";
+        tab1.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200";
+      }
+
+      // Passage pills for active part
+      const pillsEl = document.getElementById("passagePills");
+      const partPassages = QUIZ_DATA.map((p, idx) => ({ p, idx })).filter(x => x.p.part === passage.part);
+      pillsEl.innerHTML = partPassages.map(({ p, idx }) => {
+        const st = getPassageStats(p);
+        const isActive = idx === state.currentPassageIdx;
+        const isGraded = Boolean(state.gradedPassages[p.id]) || (state.mode === "practice" && st.answered === st.total);
+        let dot = "";
+        if (isGraded && st.answered > 0) {
+          dot = st.correct === st.total
+            ? `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>`
+            : `<span class="text-[10px] font-bold ${isActive ? 'text-indigo-100' : 'text-amber-600'}">${st.correct}/${st.total}</span>`;
+        } else if (st.answered > 0) {
+          dot = `<span class="text-[10px] font-semibold ${isActive ? 'text-indigo-100' : 'text-slate-500'}">${st.answered}/${st.total}</span>`;
+        }
+        const cls = isActive
+          ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+          : "bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40";
+        return `
+          <button type="button" data-passage-idx="${idx}" class="passage-pill-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${cls}">
+            <span>${p.shortLabel}</span>
+            ${dot}
+          </button>
+        `;
+      }).join("");
+
+      // Passage Header Banner
+      document.getElementById("partBadge").textContent = `${passage.partLabel} · ${passage.shortLabel}`;
+      document.getElementById("passageTitle").textContent = passage.title;
+      document.getElementById("passageInstruction").textContent = passage.subtitle || passage.instruction;
+
+      const pStats = getPassageStats(passage);
+      const scoreBadge = document.getElementById("passageScoreBadge");
+      const showPassageScore = state.gradedPassages[passage.id] || (state.mode === "practice" && pStats.answered === pStats.total);
+      if (showPassageScore) {
+        scoreBadge.classList.remove("hidden");
+        const isPerfect = pStats.correct === pStats.total;
+        scoreBadge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${isPerfect ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`;
+        scoreBadge.textContent = `Đúng ${pStats.correct}/${pStats.total} câu`;
+      } else {
+        scoreBadge.classList.add("hidden");
+      }
+
+      // Submit button visibility
+      const submitBtn = document.getElementById("submitPassageBtn");
+      if (state.gradedPassages[passage.id]) {
+        submitBtn.classList.add("hidden");
+      } else {
+        submitBtn.classList.remove("hidden");
+      }
+
+      // Render Passage Body with interactive blanks
+      const bodyEl = document.getElementById("passageBody");
+      bodyEl.innerHTML = passage.paragraphs.map(para => {
+        const rendered = escapeHtml(para).replace(/\{\{(\d+)\}\}/g, (_, numStr) => {
+          const qNum = Number(numStr);
+          const q = passage.questions.find(item => item.num === qNum);
+          const chosen = state.answers[getAnswerKey(passage.id, qNum)];
+          const revealed = isQuestionRevealed(passage.id, qNum);
+
+          let pillClass = "blank-pill";
+          if (state.activeBlankNum === qNum) pillClass += " active-blank";
+
+          let label = `(${qNum}) _____`;
+          if (chosen && q) {
+            const optText = q.options[chosen];
+            const shortOpt = optText.length > 26 ? `${chosen}. ${optText.slice(0, 24)}…` : `${chosen}. ${optText}`;
+            label = `(${qNum}) ${shortOpt}`;
+            if (revealed) {
+              pillClass += chosen === q.answer ? " correct" : " wrong";
+            } else {
+              pillClass += " answered";
+            }
+          } else if (revealed && q) {
+            pillClass += " wrong";
+            label = `(${qNum}) chưa chọn`;
+          }
+
+          return `<button type="button" class="${pillClass}" data-jump-q="${qNum}">${escapeHtml(label)}</button>`;
+        });
+        return `<p>${rendered}</p>`;
+      }).join("");
+
+      document.getElementById("passageSource").textContent = passage.source;
+
+      // Render Questions
+      const qContainer = document.getElementById("questionsContainer");
+      qContainer.innerHTML = passage.questions.map(q => {
+        const key = getAnswerKey(passage.id, q.num);
+        const chosen = state.answers[key];
+        const revealed = isQuestionRevealed(passage.id, q.num);
+        const isCorrect = chosen === q.answer;
+        const isHighlighted = state.activeBlankNum === q.num;
+
+        let statusTag = "";
+        if (revealed) {
+          if (!chosen) {
+            statusTag = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">Chưa chọn · Đáp án ${q.answer}</span>`;
+          } else if (isCorrect) {
+            statusTag = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">Chính xác</span>`;
+          } else {
+            statusTag = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">Sai · Đáp án đúng: ${q.answer}</span>`;
+          }
+        } else if (chosen) {
+          statusTag = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">Đã chọn ${chosen}</span>`;
+        }
+
+        const optionLetters = ["A", "B", "C", "D"];
+        const optionsHtml = optionLetters.map(letter => {
+          const text = q.options[letter];
+          const isSelected = chosen === letter;
+          const isRightAnswer = letter === q.answer;
+
+          let btnCls = "border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40 text-slate-800";
+          let badgeCls = "bg-slate-100 text-slate-700 border-slate-200";
+          let trailingIcon = "";
+
+          if (revealed) {
+            if (isRightAnswer) {
+              btnCls = "border-emerald-500 bg-emerald-50/80 text-emerald-950";
+              badgeCls = "bg-emerald-600 text-white border-emerald-600";
+              trailingIcon = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>`;
+            } else if (isSelected && !isRightAnswer) {
+              btnCls = "border-rose-400 bg-rose-50/80 text-rose-950";
+              badgeCls = "bg-rose-600 text-white border-rose-600";
+              trailingIcon = `<i data-lucide="x-circle" class="w-4 h-4 text-rose-600 shrink-0"></i>`;
+            } else {
+              btnCls = "border-slate-200 bg-slate-50/50 text-slate-500";
+              badgeCls = "bg-slate-100 text-slate-400 border-slate-200";
+            }
+          } else if (isSelected) {
+            btnCls = "border-indigo-500 bg-indigo-50/70 text-indigo-950 ring-1 ring-indigo-500/20";
+            badgeCls = "bg-indigo-600 text-white border-indigo-600";
+          }
+
+          return `
+            <button type="button" data-qnum="${q.num}" data-letter="${letter}" class="option-btn w-full text-left flex items-start gap-3 p-3 rounded-xl border ${btnCls}">
+              <span class="w-6 h-6 rounded-lg border text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeCls}">${letter}</span>
+              <span class="text-sm leading-snug flex-1">${escapeHtml(text)}</span>
+              ${trailingIcon}
+            </button>
+          `;
+        }).join("");
+
+        const explanationHtml = revealed ? `
+          <div class="mt-3 p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs sm:text-[13px] leading-relaxed text-slate-800">
+            <div class="font-bold text-amber-900 mb-1 flex items-center gap-1.5">
+              <i data-lucide="lightbulb" class="w-4 h-4 text-amber-600"></i>
+              <span>Giải thích chi tiết (Đáp án ${q.answer})</span>
+            </div>
+            <p>${escapeHtml(q.explanation)}</p>
+          </div>
+        ` : "";
+
+        return `
+          <article id="q-card-${q.num}" class="bg-white rounded-2xl border ${isHighlighted ? 'border-indigo-400 ring-2 ring-indigo-100' : 'border-slate-200'} p-4 sm:p-5 shadow-sm transition-all">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">Question ${q.num}</span>
+              </h3>
+              ${statusTag}
+            </div>
+            <div class="${passage.part === 1 ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' : 'space-y-2.5'}">
+              ${optionsHtml}
+            </div>
+            ${explanationHtml}
+          </article>
+        `;
+      }).join("");
+
+      // Bottom Prev/Next buttons
+      document.getElementById("prevPassageBtn").disabled = state.currentPassageIdx === 0;
+      document.getElementById("nextPassageBtn").disabled = state.currentPassageIdx === QUIZ_DATA.length - 1;
+      document.getElementById("passageCounterText").textContent = `Bài ${state.currentPassageIdx + 1} / ${QUIZ_DATA.length}`;
+
+      attachDynamicListeners();
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function attachDynamicListeners() {
+      document.querySelectorAll(".passage-pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.currentPassageIdx = Number(btn.getAttribute("data-passage-idx"));
+          state.activeBlankNum = null;
+          saveState();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      document.querySelectorAll("[data-jump-q]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const qNum = Number(btn.getAttribute("data-jump-q"));
+          state.activeBlankNum = qNum;
+          renderAll();
+          const card = document.getElementById(`q-card-${qNum}`);
+          if (card) {
+            card.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        });
+      });
+
+      document.querySelectorAll(".option-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const passage = QUIZ_DATA[state.currentPassageIdx];
+          if (state.gradedPassages[passage.id]) {
+            showToast("Bài này đã chấm điểm. Nhấn \"Làm lại bài\" để chọn lại.");
+            return;
+          }
+          const qNum = Number(btn.getAttribute("data-qnum"));
+          const letter = btn.getAttribute("data-letter");
+          state.answers[getAnswerKey(passage.id, qNum)] = letter;
+          state.activeBlankNum = qNum;
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderSummaryModal() {
+      const overall = getOverallStats();
+      const score10 = overall.totalQ > 0 ? ((overall.totalCorrect / overall.totalQ) * 10).toFixed(1) : "0.0";
+
+      const rowsHtml = QUIZ_DATA.map((p, idx) => {
+        const s = getPassageStats(p);
+        const isGraded = Boolean(state.gradedPassages[p.id]) || (state.mode === "practice" && s.answered > 0);
+        const badge = isGraded
+          ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold ${s.correct === s.total ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${s.correct}/${s.total} đúng</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">${s.answered}/${s.total} đã làm</span>`;
+
+        return `
+          <button type="button" data-summary-idx="${idx}" class="summary-jump-btn w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-all">
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold text-indigo-600">${p.partLabel} · ${p.shortLabel}</div>
+              <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(p.title)}</div>
+            </div>
+            <div class="shrink-0">${badge}</div>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("summaryContent").innerHTML = `
+        <div class="grid grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 text-center">
+            <div class="text-xs font-semibold text-indigo-700">Đã làm</div>
+            <div class="text-xl font-extrabold text-indigo-950 mt-0.5">${overall.totalAnswered}/${overall.totalQ}</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100 text-center">
+            <div class="text-xs font-semibold text-emerald-700">Số câu đúng</div>
+            <div class="text-xl font-extrabold text-emerald-950 mt-0.5">${overall.totalCorrect}/${overall.totalQ}</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-100 text-center">
+            <div class="text-xs font-semibold text-amber-700">Thang điểm 10</div>
+            <div class="text-xl font-extrabold text-amber-950 mt-0.5">${score10}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="font-semibold text-slate-700">Phần I: Cloze Test</span>
+            <span class="font-bold text-indigo-700">${overall.part1Correct}/${overall.part1Total} đúng</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="font-semibold text-slate-700">Phần II: Text Completion</span>
+            <span class="font-bold text-indigo-700">${overall.part2Correct}/${overall.part2Total} đúng</span>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Chi tiết 10 bài đọc (nhấn để mở nhanh)</h4>
+          <div class="space-y-2">${rowsHtml}</div>
+        </div>
+      `;
+
+      document.querySelectorAll(".summary-jump-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.currentPassageIdx = Number(btn.getAttribute("data-summary-idx"));
+          state.activeBlankNum = null;
+          saveState();
+          document.getElementById("summaryModal").classList.add("hidden");
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    // Static Event Listeners
+    document.getElementById("modePracticeBtn").addEventListener("click", () => {
+      state.mode = "practice";
+      saveState();
+      renderAll();
+      showToast("Chế độ Luyện tập: chọn đáp án sẽ hiện giải thích ngay.");
+    });
+
+    document.getElementById("modeExamBtn").addEventListener("click", () => {
+      state.mode = "exam";
+      saveState();
+      renderAll();
+      showToast("Chế độ Kiểm tra: làm xong rồi nhấn \"Chấm bài này\".");
+    });
+
+    document.getElementById("tabPart1").addEventListener("click", () => {
+      if (QUIZ_DATA[state.currentPassageIdx].part !== 1) {
+        state.currentPassageIdx = 0;
+        state.activeBlankNum = null;
+        saveState();
+        renderAll();
+      }
+    });
+
+    document.getElementById("tabPart2").addEventListener("click", () => {
+      if (QUIZ_DATA[state.currentPassageIdx].part !== 2) {
+        state.currentPassageIdx = 5;
+        state.activeBlankNum = null;
+        saveState();
+        renderAll();
+      }
+    });
+
+    document.getElementById("submitPassageBtn").addEventListener("click", () => {
+      const passage = QUIZ_DATA[state.currentPassageIdx];
+      state.gradedPassages[passage.id] = true;
+      saveState();
+      renderAll();
+      const s = getPassageStats(passage);
+      showToast(`Đã chấm ${passage.shortLabel}: đúng ${s.correct}/${s.total} câu.`);
+    });
+
+    document.getElementById("resetPassageBtn").addEventListener("click", () => {
+      const passage = QUIZ_DATA[state.currentPassageIdx];
+      for (const q of passage.questions) {
+        delete state.answers[getAnswerKey(passage.id, q.num)];
+      }
+      delete state.gradedPassages[passage.id];
+      state.activeBlankNum = null;
+      saveState();
+      renderAll();
+      showToast(`Đã đặt lại ${passage.shortLabel}.`);
+    });
+
+    document.getElementById("prevPassageBtn").addEventListener("click", () => {
+      if (state.currentPassageIdx > 0) {
+        state.currentPassageIdx--;
+        state.activeBlankNum = null;
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("nextPassageBtn").addEventListener("click", () => {
+      if (state.currentPassageIdx < QUIZ_DATA.length - 1) {
+        state.currentPassageIdx++;
+        state.activeBlankNum = null;
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("openSummaryBtn").addEventListener("click", () => {
+      renderSummaryModal();
+      document.getElementById("summaryModal").classList.remove("hidden");
+    });
+
+    document.getElementById("closeSummaryBtn").addEventListener("click", () => {
+      document.getElementById("summaryModal").classList.add("hidden");
+    });
+
+    document.getElementById("closeSummaryFooterBtn").addEventListener("click", () => {
+      document.getElementById("summaryModal").classList.add("hidden");
+    });
+
+    document.getElementById("gradeAllBtn").addEventListener("click", () => {
+      for (const p of QUIZ_DATA) {
+        state.gradedPassages[p.id] = true;
+      }
+      saveState();
+      renderAll();
+      renderSummaryModal();
+      const overall = getOverallStats();
+      showToast(`Đã chấm toàn bộ 10 bài: đúng ${overall.totalCorrect}/${overall.totalQ} câu.`);
+    });
+
+    document.getElementById("openResetModalBtn").addEventListener("click", () => {
+      document.getElementById("resetModal").classList.remove("hidden");
+    });
+
+    document.getElementById("cancelResetBtn").addEventListener("click", () => {
+      document.getElementById("resetModal").classList.add("hidden");
+    });
+
+    document.getElementById("confirmResetBtn").addEventListener("click", () => {
+      state.answers = {};
+      state.gradedPassages = {};
+      state.activeBlankNum = null;
+      saveState();
+      document.getElementById("resetModal").classList.add("hidden");
+      renderAll();
+      showToast("Đã xóa toàn bộ đáp án để bạn làm lại từ đầu.");
+    });
+
+    // Close modals when clicking backdrop
+    document.getElementById("summaryModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) e.currentTarget.classList.add("hidden");
+    });
+    document.getElementById("resetModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) e.currentTarget.classList.add("hidden");
+    });
+
+    // Init
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
